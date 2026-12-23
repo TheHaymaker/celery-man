@@ -22,7 +22,7 @@
 
 ## Natural-language triggers
 
-Works out of the box in **Hermes Agent**, **Claude Code**, **Codex**, **OpenCode**, and any client supporting Agent Skills (`SKILL.md`). Just talk to your agent like Paul talks to his computer:
+Works out of the box in **Pi**, **Codex**, **OpenCode**, **Hermes Agent**, **Claude Code**, **Cursor**, **Gemini CLI**, and any harness supporting the open Agent Skills (`SKILL.md`) format. Just talk to your agent like Paul talks to his computer:
 
 | What you say | CLI command | Paul's COMPUTER |
 |---|---|---|
@@ -65,7 +65,9 @@ Spawning 20 real Tkinter windows and repainting each one on the CPU every GIF fr
 ```bash
 git clone https://github.com/TheHaymaker/celery-man
 cd celery-man
-./install.sh          # add --hook to also wire Claude Code's UserPromptSubmit hook
+./install.sh                      # auto-detects installed agent harnesses
+./install.sh --skill-dir ~/path   # or target any custom skills directory
+./install.sh --hook               # optional: Claude Code UserPromptSubmit hook
 ```
 
 ### Windows (PowerShell)
@@ -74,9 +76,20 @@ cd celery-man
 git clone https://github.com/TheHaymaker/celery-man
 cd celery-man
 powershell -ExecutionPolicy Bypass -File .\install.ps1
+# optional custom harness: .\install.ps1 -SkillDir "C:\custom\skills"
 ```
 
-`install.sh` / `install.ps1` installs the `celery-man` CLI, pre-compiles the macOS Swift helper (on macOS), and copies `skills/celery-man/SKILL.md` into your detected agent skill directories (`~/.hermes/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, `~/.config/opencode/skills/`).
+`install.sh` / `install.ps1` installs the `celery-man` CLI, pre-compiles the macOS Swift helper (on macOS), and copies `skills/celery-man/SKILL.md` into every detected agent skills root:
+
+- Universal Agent Skills (`~/.agents/skills/`)
+- Pi (`~/.pi/agent/skills/`)
+- Codex (`~/.codex/skills/`)
+- OpenCode (`~/.config/opencode/skills/`)
+- Claude Code (`~/.claude/skills/`)
+- Hermes Agent (`~/.hermes/skills/`)
+- Cursor (`~/.cursor/skills/`) &amp; Gemini CLI (`~/.gemini/skills/`)
+
+You can also install the skill via `npx skills add TheHaymaker/celery-man` (after installing the `celery-man` CLI with `install.sh` / `install.ps1`).
 
 ---
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Install the standalone Celery Man (Cinco Identity Generator 2.5) CLI + Agent Skill.
 #
-#   ./install.sh          install `celery-man` CLI, compile macOS GPU helper, install SKILL.md
-#   ./install.sh --hook   also register Claude Code's UserPromptSubmit hook for zero-latency triggers
+#   ./install.sh                    install `celery-man` CLI, compile macOS GPU helper, install SKILL.md
+#   ./install.sh --skill-dir PATH   also install SKILL.md into a custom harness skills directory
+#   ./install.sh --hook             also register Claude Code's UserPromptSubmit hook for zero-latency triggers
 set -euo pipefail
 unset PYTHONPATH
 
@@ -18,10 +19,17 @@ if [ -z "$PY" ]; then
 fi
 
 want_hook=0
-for a in "$@"; do
-  case "$a" in
-    --hook) want_hook=1 ;;
-    *) echo "unknown option: $a" >&2; exit 2 ;;
+extra_skill_dirs=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --hook) want_hook=1; shift ;;
+    --skill-dir)
+      [ "$#" -ge 2 ] || { echo "!! --skill-dir requires a path" >&2; exit 2; }
+      extra_skill_dirs="${extra_skill_dirs}${extra_skill_dirs:+
+}$2"
+      shift 2
+      ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
@@ -49,13 +57,17 @@ PYTHONPATH="$APP" exec "$PY" -m celery_man.cli "\$@"
 EOF
 chmod +x "$BIN/celery-man"
 
-# Install Agent Skill into every detected agent skills root (always install ~/.claude and ~/.hermes if present)
+# Install Agent Skill into every detected harness skills root + ~/.agents/skills standard path
 installed_skills=0
 for root in \
+  "$HOME/.agents/skills" \
+  "$HOME/.pi/agent/skills" \
   "$HOME/.hermes/skills" \
   "$HOME/.claude/skills" \
   "$HOME/.codex/skills" \
-  "$HOME/.config/opencode/skills"; do
+  "$HOME/.config/opencode/skills" \
+  "$HOME/.cursor/skills" \
+  "$HOME/.gemini/skills"; do
   parent="$(dirname "$root")"
   if [ -d "$parent" ]; then
     mkdir -p "$root/celery-man"
@@ -64,10 +76,19 @@ for root in \
     installed_skills=1
   fi
 done
+if [ -n "$extra_skill_dirs" ]; then
+  printf '%s\n' "$extra_skill_dirs" | while IFS= read -r root; do
+    [ -n "$root" ] || continue
+    mkdir -p "$root/celery-man"
+    cp "$SRC/skills/celery-man/SKILL.md" "$root/celery-man/SKILL.md"
+    echo "-> skill installed: $root/celery-man/SKILL.md"
+  done
+  installed_skills=1
+fi
 if [ "$installed_skills" = 0 ]; then
-  mkdir -p "$HOME/.claude/skills/celery-man"
-  cp "$SRC/skills/celery-man/SKILL.md" "$HOME/.claude/skills/celery-man/SKILL.md"
-  echo "-> skill installed: $HOME/.claude/skills/celery-man/SKILL.md"
+  mkdir -p "$HOME/.agents/skills/celery-man"
+  cp "$SRC/skills/celery-man/SKILL.md" "$HOME/.agents/skills/celery-man/SKILL.md"
+  echo "-> skill installed: $HOME/.agents/skills/celery-man/SKILL.md"
 fi
 
 if [ "$want_hook" = 1 ]; then

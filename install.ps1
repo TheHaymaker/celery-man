@@ -1,5 +1,9 @@
 # Install the standalone Celery Man (Cinco Identity Generator 2.5) CLI + Agent Skill on Windows.
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
+#   powershell -ExecutionPolicy Bypass -File .\install.ps1 -SkillDir "C:\custom\skills"
+param(
+    [string[]]$SkillDir = @()
+)
 $ErrorActionPreference = "Stop"
 
 $Src = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -33,9 +37,14 @@ if (-not ($UserPath -split ";" | Where-Object { $_ -eq $Bin })) {
 
 $Installed = $false
 foreach ($Root in @(
+    (Join-Path $env:USERPROFILE ".agents\skills"),
+    (Join-Path $env:USERPROFILE ".pi\agent\skills"),
     (Join-Path $env:USERPROFILE ".hermes\skills"),
     (Join-Path $env:USERPROFILE ".claude\skills"),
-    (Join-Path $env:USERPROFILE ".codex\skills")
+    (Join-Path $env:USERPROFILE ".codex\skills"),
+    (Join-Path $env:USERPROFILE ".config\opencode\skills"),
+    (Join-Path $env:USERPROFILE ".cursor\skills"),
+    (Join-Path $env:USERPROFILE ".gemini\skills")
 )) {
     if (Test-Path (Split-Path -Parent $Root)) {
         $Dest = Join-Path $Root "celery-man"
@@ -45,8 +54,17 @@ foreach ($Root in @(
         $Installed = $true
     }
 }
+foreach ($Root in $SkillDir) {
+    if ($Root) {
+        $Dest = Join-Path $Root "celery-man"
+        New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+        Copy-Item -Force (Join-Path $Src "skills\celery-man\SKILL.md") (Join-Path $Dest "SKILL.md")
+        Write-Host "-> skill installed: $Dest\SKILL.md"
+        $Installed = $true
+    }
+}
 if (-not $Installed) {
-    $Dest = Join-Path $env:USERPROFILE ".claude\skills\celery-man"
+    $Dest = Join-Path $env:USERPROFILE ".agents\skills\celery-man"
     New-Item -ItemType Directory -Force -Path $Dest | Out-Null
     Copy-Item -Force (Join-Path $Src "skills\celery-man\SKILL.md") (Join-Path $Dest "SKILL.md")
     Write-Host "-> skill installed: $Dest\SKILL.md"
