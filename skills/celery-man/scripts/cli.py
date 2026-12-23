@@ -4,7 +4,10 @@ import json
 import os
 import sys
 
-from . import overlay
+try:
+    from . import overlay
+except ImportError:
+    import overlay
 
 
 def cmd_play(args):

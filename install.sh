@@ -34,18 +34,18 @@ while [ "$#" -gt 0 ]; do
 done
 
 echo "-> installing app in $APP"
-mkdir -p "$APP/celery_man" "$HOME_DIR/cache" "$BIN"
-cp "$SRC"/celery_man/*.py "$APP/celery_man/"
-if [ -f "$SRC/celery_man/mac_overlay.swift" ]; then
-  cp "$SRC/celery_man/mac_overlay.swift" "$APP/celery_man/"
+mkdir -p "$APP/scripts" "$HOME_DIR/cache" "$BIN"
+cp "$SRC"/skills/celery-man/scripts/*.py "$APP/scripts/"
+if [ -f "$SRC/skills/celery-man/scripts/mac_overlay.swift" ]; then
+  cp "$SRC/skills/celery-man/scripts/mac_overlay.swift" "$APP/scripts/"
 fi
 
-if [ "$(uname -s)" = "Darwin" ] && [ -f "$APP/celery_man/mac_overlay.swift" ] && command -v swiftc >/dev/null 2>&1; then
-  MAC_HASH="$(shasum -a 256 "$APP/celery_man/mac_overlay.swift" | cut -c1-8)"
+if [ "$(uname -s)" = "Darwin" ] && [ -f "$APP/scripts/mac_overlay.swift" ] && command -v swiftc >/dev/null 2>&1; then
+  MAC_HASH="$(shasum -a 256 "$APP/scripts/mac_overlay.swift" | cut -c1-8)"
   MAC_BIN="$HOME_DIR/cache/mac_overlay-$MAC_HASH"
   if [ ! -x "$MAC_BIN" ]; then
     echo "-> compiling macOS GPU transparent overlay helper"
-    swiftc -O "$APP/celery_man/mac_overlay.swift" -o "$MAC_BIN.tmp" && mv "$MAC_BIN.tmp" "$MAC_BIN" || rm -f "$MAC_BIN.tmp"
+    swiftc -O "$APP/scripts/mac_overlay.swift" -o "$MAC_BIN.tmp" && mv "$MAC_BIN.tmp" "$MAC_BIN" || rm -f "$MAC_BIN.tmp"
   fi
 fi
 
@@ -53,7 +53,7 @@ echo "-> installing CLI $BIN/celery-man"
 cat > "$BIN/celery-man" <<EOF
 #!/bin/sh
 unset PYTHONPATH
-PYTHONPATH="$APP" exec "$PY" -m celery_man.cli "\$@"
+exec "$PY" "$APP/scripts/celery_man.py" "\$@"
 EOF
 chmod +x "$BIN/celery-man"
 
@@ -61,9 +61,13 @@ chmod +x "$BIN/celery-man"
 # Codex, Cursor, Windsurf, Cline, Roo, Goose, Zed, Copilot, Antigravity CLI, etc.) AND into every
 # detected harness-specific global skills directory (real copies, not symlinks, so Antigravity App/IDE works).
 install_skill_to() {
-  mkdir -p "$1/celery-man"
+  mkdir -p "$1/celery-man/scripts"
   cp "$SRC/skills/celery-man/SKILL.md" "$1/celery-man/SKILL.md"
-  echo "-> skill installed: $1/celery-man/SKILL.md"
+  cp "$SRC"/skills/celery-man/scripts/*.py "$1/celery-man/scripts/"
+  if [ -f "$SRC/skills/celery-man/scripts/mac_overlay.swift" ]; then
+    cp "$SRC/skills/celery-man/scripts/mac_overlay.swift" "$1/celery-man/scripts/"
+  fi
+  echo "-> skill installed: $1/celery-man/"
 }
 
 install_skill_to "$HOME/.agents/skills"

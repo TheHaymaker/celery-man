@@ -8,9 +8,11 @@ import tempfile
 import threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+SCRIPTS = os.path.join(ROOT, "skills", "celery-man", "scripts")
+sys.path.insert(0, SCRIPTS)
 
-from celery_man import cli, overlay
+import cli  # noqa: E402
+import overlay  # noqa: E402
 
 
 def test_natural_language_prompt_matching():
@@ -82,11 +84,14 @@ def test_cli_play_disabled_env(monkeypatch, capsys):
 
 
 def test_cross_platform_helpers_and_uds_transport():
-    linux_helper = os.path.join(ROOT, "celery_man", "linux_overlay.py")
-    mac_helper = os.path.join(ROOT, "celery_man", "mac_overlay.swift")
+    linux_helper = os.path.join(SCRIPTS, "linux_overlay.py")
+    mac_helper = os.path.join(SCRIPTS, "mac_overlay.swift")
+    entry = os.path.join(SCRIPTS, "celery_man.py")
     assert os.path.exists(linux_helper)
     assert os.path.exists(mac_helper)
+    assert os.path.exists(entry)
     py_compile.compile(linux_helper, doraise=True)
+    py_compile.compile(entry, doraise=True)
 
     h = overlay._mac_source_hash()
     assert h and len(h) == 8

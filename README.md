@@ -50,9 +50,9 @@ Inside the overlay, click **Kick up the 4d3d3d3** to spawn another burst of danc
 
 Spawning 20 real Tkinter windows and repainting each one on the CPU every GIF frame takes ~2.3 s cold (for a 136-frame GIF) and burns ongoing WindowServer/CPU time. Instead, the entire Cinco Identity Generator 2.5 collage renders inside **one transparent, click-through floating overlay**:
 
-- **macOS (`celery_man/mac_overlay.swift`):** compiled once on install (or first use). One borderless transparent `NSWindow` hosts all scattered retro Windows 3.1 / Cinco 2.5 `CALayer` tiles, CRT scanlines, `Paul's COMPUTER` terminal, and interactive buttons — sharing GPU `CAKeyframeAnimation`s at **~0% CPU** during playback. A warm UNIX-socket daemon caches decoded GIFs in RAM and exits cleanly after 10 minutes hidden idle (~156 ms cold decode for a 136-frame GIF, **~1.6 ms** warm repeat).
-- **Windows (`_win_tk_render` in `celery_man/overlay.py`):** one borderless fullscreen Tk overlay using native DWM `-transparentcolor` click-through transparency, mixing all cached GIFs across scattered Cinco 2.5 tiles with the `Paul's COMPUTER` terminal and interactive buttons.
-- **Linux (`celery_man/linux_overlay.py`):** one RGBA composited GTK3 overlay (X11 composited and Wayland via PyGObject + Cairo + `GdkPixbufAnimation`), falling back cleanly to Tk or a browser window when no compositor is present.
+- **macOS (`skills/celery-man/scripts/mac_overlay.swift`):** compiled once on install (or first use). One borderless transparent `NSWindow` hosts all scattered retro Windows 3.1 / Cinco 2.5 `CALayer` tiles, CRT scanlines, `Paul's COMPUTER` terminal, and interactive buttons — sharing GPU `CAKeyframeAnimation`s at **~0% CPU** during playback. A warm UNIX-socket daemon caches decoded GIFs in RAM and exits cleanly after 10 minutes hidden idle (~156 ms cold decode for a 136-frame GIF, **~1.6 ms** warm repeat).
+- **Windows (`_win_tk_render` in `skills/celery-man/scripts/overlay.py`):** one borderless fullscreen Tk overlay using native DWM `-transparentcolor` click-through transparency, mixing all cached GIFs across scattered Cinco 2.5 tiles with the `Paul's COMPUTER` terminal and interactive buttons.
+- **Linux (`skills/celery-man/scripts/linux_overlay.py`):** one RGBA composited GTK3 overlay (X11 composited and Wayland via PyGObject + Cairo + `GdkPixbufAnimation`), falling back cleanly to Tk or a browser window when no compositor is present.
 - **Single close escape hatch:** no auto-close timeout — click **Dismiss (Esc)**, click any tile, or press `Esc` / `Return` / `Space` to clear all layers and dismiss everything in one action.
 - **Zero Python dependencies:** runs on stock Python 3.9+ standard library only.
 
@@ -60,17 +60,29 @@ Spawning 20 real Tkinter windows and repainting each one on the CPU every GIF fr
 
 ## Install
 
-### macOS & Linux
+### One-line install (recommended — works across 50+ harnesses via `skills.sh`)
+
+```bash
+npx skills add TheHaymaker/celery-man -g
+```
+
+Everything is self-contained inside `skills/celery-man/` (zero Python dependencies — pure Python 3.9+ stdlib, plus bundled macOS Swift &amp; Linux GTK3 overlay helpers), so `npx skills add` alone works out of the box with no extra install step.
+
+### Optional standalone CLI + local installer
+
+If you also want `celery-man` directly on your terminal `PATH`, pre-compiled macOS helper, or Claude Code's `UserPromptSubmit` hook:
+
+#### macOS &amp; Linux
 
 ```bash
 git clone https://github.com/TheHaymaker/celery-man
 cd celery-man
-./install.sh                      # auto-detects installed agent harnesses
+./install.sh                      # installs `celery-man` CLI + copies skill to detected harnesses
 ./install.sh --skill-dir ~/path   # or target any custom skills directory
 ./install.sh --hook               # optional: Claude Code UserPromptSubmit hook
 ```
 
-### Windows (PowerShell)
+#### Windows (PowerShell)
 
 ```powershell
 git clone https://github.com/TheHaymaker/celery-man
@@ -79,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 # optional custom harness: .\install.ps1 -SkillDir "C:\custom\skills"
 ```
 
-`install.sh` / `install.ps1` installs the `celery-man` CLI, pre-compiles the macOS Swift helper (on macOS), and copies real `SKILL.md` directories (not symlinks, so Antigravity App/IDE discovers them cleanly) into:
+`install.sh` / `install.ps1` copies real `SKILL.md` + `scripts/` bundles (not symlinks, so Antigravity App/IDE discovers them cleanly) into:
 
 - **Universal Agent Skills** (`~/.agents/skills/` — always installed; read by 50+ harnesses including OpenCode, Pi, Codex, Antigravity CLI, Cursor, Windsurf, Cline, Roo Code, Goose, GitHub Copilot, Zed, Amp)
 - **Antigravity (`agy` + App/IDE)** (`~/.gemini/config/skills/`) &amp; **Gemini CLI** (`~/.gemini/skills/`)
@@ -88,8 +100,6 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 - **Codex** (`~/.codex/skills/`)
 - **Claude Code** (`~/.claude/skills/`) &amp; **Hermes Agent** (`~/.hermes/skills/`)
 - **Cursor**, **Windsurf**, **GitHub Copilot**, **Cline**, **Roo Code**, **Goose**, **OpenClaw**, **Droid** (when detected)
-
-You can also install the skill via `npx skills add TheHaymaker/celery-man` (after installing the `celery-man` CLI with `install.sh` / `install.ps1`).
 
 ---
 

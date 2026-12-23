@@ -17,15 +17,14 @@ if (-not $Py) {
 }
 
 Write-Host "-> installing app in $App"
-New-Item -ItemType Directory -Force -Path (Join-Path $App "celery_man"), (Join-Path $HomeDir "cache"), $Bin | Out-Null
-Copy-Item -Force (Join-Path $Src "celery_man\*.py") (Join-Path $App "celery_man\")
+New-Item -ItemType Directory -Force -Path (Join-Path $App "scripts"), (Join-Path $HomeDir "cache"), $Bin | Out-Null
+Copy-Item -Force (Join-Path $Src "skills\celery-man\scripts\*.py") (Join-Path $App "scripts\")
 
 $CmdPath = Join-Path $Bin "celery-man.cmd"
 @"
 @echo off
 setlocal
-set PYTHONPATH=$App
-"$Py" -m celery_man.cli %*
+"$Py" "$App\scripts\celery_man.py" %*
 "@ | Set-Content -Path $CmdPath -Encoding ASCII
 Write-Host "-> installed CLI $CmdPath"
 
@@ -37,9 +36,10 @@ if (-not ($UserPath -split ";" | Where-Object { $_ -eq $Bin })) {
 
 function Install-SkillTo($Root) {
     $Dest = Join-Path $Root "celery-man"
-    New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Path $Dest "scripts") | Out-Null
     Copy-Item -Force (Join-Path $Src "skills\celery-man\SKILL.md") (Join-Path $Dest "SKILL.md")
-    Write-Host "-> skill installed: $Dest\SKILL.md"
+    Copy-Item -Force (Join-Path $Src "skills\celery-man\scripts\*.py") (Join-Path $Dest "scripts\")
+    Write-Host "-> skill installed: $Dest\"
 }
 
 # Always install into universal ~/.agents/skills/ (read by 50+ harnesses) + every detected harness dir
