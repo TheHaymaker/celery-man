@@ -57,38 +57,45 @@ PYTHONPATH="$APP" exec "$PY" -m celery_man.cli "\$@"
 EOF
 chmod +x "$BIN/celery-man"
 
-# Install Agent Skill into every detected harness skills root + ~/.agents/skills standard path
-installed_skills=0
-for root in \
-  "$HOME/.agents/skills" \
-  "$HOME/.pi/agent/skills" \
-  "$HOME/.hermes/skills" \
-  "$HOME/.claude/skills" \
-  "$HOME/.codex/skills" \
-  "$HOME/.config/opencode/skills" \
-  "$HOME/.cursor/skills" \
-  "$HOME/.gemini/skills"; do
-  parent="$(dirname "$root")"
-  if [ -d "$parent" ]; then
-    mkdir -p "$root/celery-man"
-    cp "$SRC/skills/celery-man/SKILL.md" "$root/celery-man/SKILL.md"
-    echo "-> skill installed: $root/celery-man/SKILL.md"
-    installed_skills=1
+# Always install into the universal ~/.agents/skills/ standard (read by 50+ harnesses: OpenCode, Pi,
+# Codex, Cursor, Windsurf, Cline, Roo, Goose, Zed, Copilot, Antigravity CLI, etc.) AND into every
+# detected harness-specific global skills directory (real copies, not symlinks, so Antigravity App/IDE works).
+install_skill_to() {
+  mkdir -p "$1/celery-man"
+  cp "$SRC/skills/celery-man/SKILL.md" "$1/celery-man/SKILL.md"
+  echo "-> skill installed: $1/celery-man/SKILL.md"
+}
+
+install_skill_to "$HOME/.agents/skills"
+
+for entry in \
+  "$HOME/.gemini:$HOME/.gemini/config/skills" \
+  "$HOME/.gemini:$HOME/.gemini/skills" \
+  "$HOME/.pi:$HOME/.pi/agent/skills" \
+  "$HOME/.hermes:$HOME/.hermes/skills" \
+  "$HOME/.claude:$HOME/.claude/skills" \
+  "$HOME/.codex:$HOME/.codex/skills" \
+  "$HOME/.config/opencode:$HOME/.config/opencode/skills" \
+  "$HOME/.config/agents:$HOME/.config/agents/skills" \
+  "$HOME/.config/goose:$HOME/.config/goose/skills" \
+  "$HOME/.cursor:$HOME/.cursor/skills" \
+  "$HOME/.copilot:$HOME/.copilot/skills" \
+  "$HOME/.codeium/windsurf:$HOME/.codeium/windsurf/skills" \
+  "$HOME/.cline:$HOME/.cline/skills" \
+  "$HOME/.roo:$HOME/.roo/skills" \
+  "$HOME/.openclaw:$HOME/.openclaw/skills" \
+  "$HOME/.factory:$HOME/.factory/skills"; do
+  detect="${entry%%:*}"
+  target="${entry#*:}"
+  if [ -d "$detect" ]; then
+    install_skill_to "$target"
   fi
 done
 if [ -n "$extra_skill_dirs" ]; then
   printf '%s\n' "$extra_skill_dirs" | while IFS= read -r root; do
     [ -n "$root" ] || continue
-    mkdir -p "$root/celery-man"
-    cp "$SRC/skills/celery-man/SKILL.md" "$root/celery-man/SKILL.md"
-    echo "-> skill installed: $root/celery-man/SKILL.md"
+    install_skill_to "$root"
   done
-  installed_skills=1
-fi
-if [ "$installed_skills" = 0 ]; then
-  mkdir -p "$HOME/.agents/skills/celery-man"
-  cp "$SRC/skills/celery-man/SKILL.md" "$HOME/.agents/skills/celery-man/SKILL.md"
-  echo "-> skill installed: $HOME/.agents/skills/celery-man/SKILL.md"
 fi
 
 if [ "$want_hook" = 1 ]; then

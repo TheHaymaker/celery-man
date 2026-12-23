@@ -22,7 +22,7 @@
 
 ## Natural-language triggers
 
-Works out of the box in **Pi**, **Codex**, **OpenCode**, **Hermes Agent**, **Claude Code**, **Cursor**, **Gemini CLI**, and any harness supporting the open Agent Skills (`SKILL.md`) format. Just talk to your agent like Paul talks to his computer:
+Works out of the box in **Antigravity (`agy` / IDE)**, **OpenCode**, **Pi**, **Codex**, **Hermes Agent**, **Claude Code**, **Cursor**, **Windsurf**, **Cline**, **Roo Code**, **Goose**, **GitHub Copilot**, **Gemini CLI**, and any harness supporting the open Agent Skills (`SKILL.md`) standard. Just talk to your agent like Paul talks to his computer:
 
 | What you say | CLI command | Paul's COMPUTER |
 |---|---|---|
@@ -79,15 +79,15 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 # optional custom harness: .\install.ps1 -SkillDir "C:\custom\skills"
 ```
 
-`install.sh` / `install.ps1` installs the `celery-man` CLI, pre-compiles the macOS Swift helper (on macOS), and copies `skills/celery-man/SKILL.md` into every detected agent skills root:
+`install.sh` / `install.ps1` installs the `celery-man` CLI, pre-compiles the macOS Swift helper (on macOS), and copies real `SKILL.md` directories (not symlinks, so Antigravity App/IDE discovers them cleanly) into:
 
-- Universal Agent Skills (`~/.agents/skills/`)
-- Pi (`~/.pi/agent/skills/`)
-- Codex (`~/.codex/skills/`)
-- OpenCode (`~/.config/opencode/skills/`)
-- Claude Code (`~/.claude/skills/`)
-- Hermes Agent (`~/.hermes/skills/`)
-- Cursor (`~/.cursor/skills/`) &amp; Gemini CLI (`~/.gemini/skills/`)
+- **Universal Agent Skills** (`~/.agents/skills/` — always installed; read by 50+ harnesses including OpenCode, Pi, Codex, Antigravity CLI, Cursor, Windsurf, Cline, Roo Code, Goose, GitHub Copilot, Zed, Amp)
+- **Antigravity (`agy` + App/IDE)** (`~/.gemini/config/skills/`) &amp; **Gemini CLI** (`~/.gemini/skills/`)
+- **OpenCode** (`~/.config/opencode/skills/`)
+- **Pi** (`~/.pi/agent/skills/`)
+- **Codex** (`~/.codex/skills/`)
+- **Claude Code** (`~/.claude/skills/`) &amp; **Hermes Agent** (`~/.hermes/skills/`)
+- **Cursor**, **Windsurf**, **GitHub Copilot**, **Cline**, **Roo Code**, **Goose**, **OpenClaw**, **Droid** (when detected)
 
 You can also install the skill via `npx skills add TheHaymaker/celery-man` (after installing the `celery-man` CLI with `install.sh` / `install.ps1`).
 
